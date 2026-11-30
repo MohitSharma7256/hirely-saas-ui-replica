@@ -1,0 +1,547 @@
+import React, { useEffect, useState } from "react";
+import "./styles.css";
+
+const A = "/assets/";
+
+/* ---------- small building blocks ---------- */
+
+function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest }) {
+  return (
+    <Tag
+      className={`reveal ${className}`.trim()}
+      style={{ transitionDelay: `${delay}ms` }}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+function DoubleArrow() {
+  return (
+    <span className="double-arrow">
+      <img src={`${A}cross.svg`} alt="" />
+      <img src={`${A}cross.svg`} alt="" />
+    </span>
+  );
+}
+
+function TryButton({ light = false, href = "#contact", children = "Try Hirely" }) {
+  return (
+    <a className={`btn ${light ? "btn-light" : "btn-dark"}`} href={href}>
+      <span>{children}</span>
+      <span>{children}</span>
+      <DoubleArrow />
+    </a>
+  );
+}
+
+function Nav() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pagesOpen, setPagesOpen] = useState(false);
+
+  return (
+    <header className="site-header">
+      <div className="container nav-wrap">
+        <a className="brand" href="#top" aria-label="Hirely home">
+          <img src={`${A}logo.svg`} alt="Hirely" />
+        </a>
+
+        <nav className={`main-nav ${menuOpen ? "is-open" : ""}`}>
+          <a className="nav-link active" href="#top" onClick={() => setMenuOpen(false)}>
+            Home
+          </a>
+
+          <div
+            className={`nav-drop ${pagesOpen ? "is-open" : ""}`}
+            onMouseEnter={() => setPagesOpen(true)}
+            onMouseLeave={() => setPagesOpen(false)}
+          >
+            <button className="nav-link nav-button" onClick={() => setPagesOpen((v) => !v)}>
+              Pages
+              <img src={`${A}dropdown.svg`} alt="" />
+            </button>
+            <div className="dropdown-panel">
+              <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+              <a href="#company" onClick={() => setMenuOpen(false)}>Company</a>
+              <a href="#resources" onClick={() => setMenuOpen(false)}>Resources</a>
+              <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+              <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            </div>
+          </div>
+
+          <a className="nav-link" href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+          <a className="nav-link" href="#company" onClick={() => setMenuOpen(false)}>Company</a>
+          <a className="nav-link" href="#resources" onClick={() => setMenuOpen(false)}>Resources</a>
+        </nav>
+
+        <div className="nav-actions">
+          <a className="mini-link" href="#pricing">Pricing</a>
+          <a className="mini-link" href="#contact">Contact</a>
+          <button
+            className="menu-toggle"
+            aria-label="Toggle menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <img src={menuOpen ? `${A}menu-close.svg` : `${A}menu.svg`} alt="" />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ---------- sections ---------- */
+
+function Hero() {
+  return (
+    <section className="hero" id="top">
+      <img className="hero-bg" src={`${A}hero-bg.webp`} alt="" />
+      <div className="container hero-inner">
+        <Reveal as="p" className="eyebrow hero-eyebrow">Simple and integrated HR tools</Reveal>
+
+        <Reveal as="h1" className="hero-title" delay={70}>
+          Hirely, Simple<br />
+          and hassle-free
+        </Reveal>
+
+        <Reveal as="p" className="hero-sub" delay={130}>
+          Simple payroll, integrated HR tools, and expert support, all in one place.
+        </Reveal>
+
+        <Reveal className="hero-cta" delay={190}>
+          <a className="btn btn-lime" href="#contact">Try Hirely for free</a>
+          <a className="btn btn-white" href="#contact">Book a demo</a>
+        </Reveal>
+
+        <Reveal className="hero-visual" delay={250}>
+          <img src={`${A}hero-image.webp`} alt="Hirely HR dashboard preview" />
+        </Reveal>
+
+        <a className="purchase-badge" href="#pricing">PURCHASE NOW</a>
+      </div>
+    </section>
+  );
+}
+
+function Benefits() {
+  const cards = [
+    {
+      icon: "icon-integrated.svg",
+      title: "Fully Integrated",
+      text: "Connects with all major accounting software and pension schemes.",
+    },
+    {
+      icon: "icon-support.svg",
+      title: "Expert Support",
+      text: "Get fast, accurate help from HR and payroll professionals.",
+    },
+    {
+      icon: "icon-time.svg",
+      title: "Time-Saving",
+      text: "Run payroll in minutes, onboard employees easily, automate tasks.",
+    },
+  ];
+
+  return (
+    <section className="section benefits" id="features">
+      <div className="container">
+        <Reveal className="benefits-copy">
+          <p className="eyebrow">Benefits</p>
+          <h2 className="section-title">
+            Save time<br />
+            Stay compliant
+          </h2>
+          <p className="body-text">
+            Simple payroll, integrated HR tools, and expert support, all in one place.
+          </p>
+          <TryButton />
+        </Reveal>
+
+        <Reveal className="benefit-list" delay={110}>
+          {cards.map((c) => (
+            <article className="benefit-card" key={c.title}>
+              <img src={`${A}${c.icon}`} alt="" />
+              <div>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+              </div>
+            </article>
+          ))}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function KeyFeatures() {
+  const rows = [
+    {
+      img: "feature-2.webp",
+      title: "Unified HR Operations, Simplified",
+      text: "Manage hiring, onboarding, payroll, and performance in one streamlined platform.",
+    },
+    {
+      img: "feature-3.webp",
+      title: "Modern HR, Built for Growing Teams",
+      text: "Scale your people operations with flexible tools designed to adapt as your company grows.",
+    },
+  ];
+
+  return (
+    <section className="section key-features" id="company">
+      <div className="container">
+        <div className="feature-row key-first-row">
+          <Reveal className="key-head">
+            <p className="eyebrow">Key Features</p>
+            <h2 className="section-title">
+              Hirely to match your HR and payroll needs.
+            </h2>
+            <p className="body-text">Concepts to fit your HR management app</p>
+            <TryButton />
+          </Reveal>
+          <Reveal className="feature-img" delay={80}>
+            <img src={`${A}feature-1.webp`} alt="Seamless workflows with Hirely" />
+            <div className="feature-caption">
+              <h3>Seamless workflows with Hirely</h3>
+              <p>
+                Seamless Integration Across All HR Processes From recruitment to employee
+                engagement, Hirely integrates all your HR processes into one platform.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="feature-rows">
+          {rows.map((item, i) => (
+            <Reveal className="feature-row" key={item.title} delay={i * 70}>
+              <div className="feature-copy">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+              <div className="feature-img">
+                <img src={`${A}${item.img}`} alt={item.title} />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Testimonial() {
+  return (
+    <section className="testimonial">
+      <img className="testimonial-bg" src={`${A}testimonial-bg.webp`} alt="" />
+      <div className="container testimonial-inner">
+        <Reveal className="quote-mark">
+          <img src={`${A}testimonial-icon.svg`} alt="" />
+        </Reveal>
+        <Reveal as="h3" className="quote" delay={60}>
+          Hirely has redefined the way I manage recruitment, employee engagement, and HR workflows.
+        </Reveal>
+        <Reveal className="quote-author" delay={120}>
+          <img src={`${A}testimonial-logo.svg`} alt="" />
+          <p className="author-name">Leo Geidt</p>
+          <p className="author-role">Founder</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function AppSection() {
+  const cards = [
+    {
+      img: "app-left.webp",
+      title: "Accurate & timely payments",
+      text: "Automatically calculate salaries, deductions, and bonuses to ensure employees.",
+    },
+    {
+      img: "app-right.webp",
+      title: "Compliance made easy",
+      text: "Stay aligned with local tax laws and labor regulations through built-in compliance features.",
+    },
+  ];
+
+  return (
+    <section className="section app-section" id="resources">
+      <div className="container">
+        <Reveal className="app-head">
+          <p className="eyebrow">APP</p>
+          <h2 className="section-title">Make payroll a breeze.</h2>
+          <p className="body-text">
+            Hirely connects with the tools you already use to make payroll a breeze.
+          </p>
+          <TryButton />
+        </Reveal>
+
+        <div className="app-cards">
+          {cards.map((c, i) => (
+            <Reveal className="app-card" key={c.title} delay={i * 90}>
+              <div className="app-card-img">
+                <img src={`${A}${c.img}`} alt={c.title} />
+              </div>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="connect-line" delay={100}>
+          <p>Connect <strong>4,200+</strong> High performing team</p>
+        </Reveal>
+
+        <Reveal className="marquee" delay={150}>
+          <div className="marquee-track">
+            {[...Array(2)].map((_, round) => (
+              <div className="marquee-group" key={round}>
+                {["partner-1.svg", "partner-2.svg", "partner-3.svg", "partner-4.svg", "partner-5.svg", "partner-1.svg", "partner-2.svg"].map((p, i) => (
+                  <img src={`${A}${p}`} alt="Partner logo" key={`${round}-${i}`} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ExtraFeatures() {
+  const [active, setActive] = useState(0);
+  const tabs = [
+    {
+      label: "Smarter",
+      icon: "tab-1.svg",
+      title: "Smart Notifications & Reminders",
+      text: "Stay ahead of critical tasks with automatic alerts and deadlines.",
+    },
+    {
+      label: "Integrates",
+      icon: "tab-3.svg",
+      title: "Plug-and-play integrations with your favorite tools",
+      text: "Give employees control over their own data—from updating personal info to managing leave requests—all through a secure, intuitive portal.",
+    },
+  ];
+
+  return (
+    <section className="section extra-features">
+      <div className="container">
+        <Reveal className="extra-head">
+          <p className="eyebrow">EXTRA FEATURES</p>
+          <h2 className="section-title">Seamless operations and better outcomes.</h2>
+          <p className="body-text">
+            Say goodbye to spreadsheets and scattered systems. Keep detailed employee records.
+          </p>
+          <TryButton />
+        </Reveal>
+
+        <Reveal className="extra-body" delay={100}>
+          <div className="extra-image">
+            <img src={`${A}extra-image.webp`} alt="Hirely extra features" />
+          </div>
+
+          <div className="extra-tabs">
+            <div className="tab-buttons">
+              {tabs.map((t, i) => (
+                <button
+                  key={t.label}
+                  className={`tab-btn ${active === i ? "active" : ""}`}
+                  onClick={() => setActive(i)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="tab-panel">
+              <div className="tab-icon-wrap">
+                <img className="tab-side left" src={`${A}tab-2.svg`} alt="" />
+                <img className="tab-center" src={`${A}tab-center.svg`} alt="" />
+                <img className="tab-side right" src={`${A}${active === 0 ? "tab-1.svg" : "tab-4.svg"}`} alt="" />
+              </div>
+              <h3>{tabs[active].title}</h3>
+              <p>{tabs[active].text}</p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  const [open, setOpen] = useState(0);
+  const items = [
+    {
+      q: "What features are included in the HR management app?",
+      a: "Our app offers employee onboarding, leave management, attendance tracking, payroll integration, performance reviews, and document storage—everything you need to manage your team in one place.",
+    },
+    {
+      q: "How do I get started on Zaift?",
+      a: "Simply create a free account, add your team members, and choose the modules you want to use. Our onboarding team will guide you through the setup.",
+    },
+    {
+      q: "Is the app suitable for small and medium-sized businesses?",
+      a: "Yes. Hirely is built to scale from a handful of employees to growing teams, with flexible plans for every stage.",
+    },
+    {
+      q: "Can I integrate this app with other tools we use?",
+      a: "Hirely connects with all major accounting software, pension schemes, and popular productivity tools.",
+    },
+    {
+      q: "How secure is our employee data on this platform?",
+      a: "We use encrypted storage, role-based access, and regular backups to keep your employee data safe and compliant.",
+    },
+  ];
+
+  return (
+    <section className="section faq" id="pricing">
+      <div className="container">
+        <Reveal className="faq-head">
+          <p className="eyebrow eyebrow-light">Frequently asked questions</p>
+          <h2 className="section-title">Frequenlty asked questions</h2>
+          <TryButton light />
+        </Reveal>
+
+        <div className="faq-list">
+          {items.map((item, i) => (
+            <Reveal className={`faq-item ${open === i ? "open" : ""}`} key={item.q} delay={i * 45}>
+              <button className="faq-question" onClick={() => setOpen(open === i ? -1 : i)}>
+                <span>{item.q}</span>
+                <img src={`${A}faq-arrow.svg`} alt="" />
+              </button>
+              <div className="faq-answer">
+                <p>{item.a}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FinalCta() {
+  return (
+    <section className="final-cta" id="contact">
+      <img className="cta-bg" src={`${A}cta-bg.png`} alt="" />
+      <div className="container cta-inner">
+        <Reveal as="p" className="eyebrow">Sign up</Reveal>
+        <Reveal as="h1" className="hero-title cta-title" delay={60}>
+          Start building a better workflow
+        </Reveal>
+        <Reveal as="p" className="cta-sub" delay={120}>
+          Simple payroll, integrated HR tools, and expert support, all in one place.
+        </Reveal>
+        <Reveal className="cta-actions" delay={180}>
+          <a className="btn btn-lime" href="#top">Try Hirely for free</a>
+          <span className="cta-badge">PURCHASE NOW</span>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        <div className="footer-col brand-col">
+          <a className="brand" href="#top"><img src={`${A}logo.svg`} alt="Hirely" /></a>
+          <p className="footer-label">Email</p>
+          <a className="footer-link" href="mailto:support@onixtheme.com">support@onixtheme.com</a>
+        </div>
+
+        <div className="footer-col">
+          <p className="footer-label">Pages</p>
+          <a className="footer-link" href="#features">Features</a>
+          <a className="footer-link" href="#company">Company</a>
+          <a className="footer-link" href="#resources">Article</a>
+          <a className="footer-link" href="#resources">Article Single</a>
+          <a className="footer-link" href="#pricing">Pricing</a>
+        </div>
+
+        <div className="footer-col">
+          <p className="footer-label">Utility</p>
+          <a className="footer-link" href="#top">404</a>
+          <p className="footer-label spacer">Policy</p>
+          <a className="footer-link" href="#top">Privacy Policy</a>
+          <a className="footer-link" href="#top">Terms &amp; Conditions</a>
+        </div>
+
+        <div className="footer-col newsletter">
+          <p className="footer-label">Newsletter</p>
+          <form className="subscribe" onSubmit={(e) => e.preventDefault()}>
+            <input type="email" placeholder="Enter your email" aria-label="Email" />
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <div className="container footer-bottom">
+        <p>
+          © Copyright 2025 | Design &amp; Developed By{" "}
+          <a href="https://onixtheme.com">Onixtheme</a> -{" "}
+          <a href="https://onixtheme.com/terms-of-service">License</a> | Powered By{" "}
+          <a href="https://www.framer.com/?via=onixtheme">Framer</a>
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+function FramerBadge() {
+  return (
+    <a
+      className="framer-badge"
+      href="https://www.framer.com"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Create a free website with Framer, the website builder loved by startups, designers and agencies.
+      <img src={`${A}faq-arrow.svg`} alt="" />
+    </a>
+  );
+}
+
+/* ---------- app ---------- */
+
+export default function App() {
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div className="app-shell">
+      <Nav />
+      <main>
+        <Hero />
+        <Benefits />
+        <KeyFeatures />
+        <Testimonial />
+        <AppSection />
+        <ExtraFeatures />
+        <Faq />
+        <FinalCta />
+      </main>
+      <Footer />
+      <FramerBadge />
+    </div>
+  );
+}
