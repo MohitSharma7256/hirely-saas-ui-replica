@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./styles.css";
 
 const A = "/assets/";
@@ -36,52 +36,157 @@ function TryButton({ light = false, href = "#contact", children = "Try Hirely" }
   );
 }
 
+const HOME_LINKS = [
+  { label: "Home V1", href: "#top" },
+  { label: "Home V2", href: "#top" },
+];
+
+const PAGE_COLUMNS = [
+  {
+    heading: "Pages",
+    items: [
+      { label: "Home V1", href: "#top", active: true },
+      { label: "Home V2", href: "#top" },
+      { label: "Feature", href: "#features" },
+      { label: "Company", href: "#company" },
+      { label: "Article", href: "#resources" },
+    ],
+  },
+  {
+    heading: "Inner Pages",
+    items: [
+      { label: "Pricing", href: "#pricing" },
+      { label: "Article Single", href: "#resources" },
+      { label: "Contact", href: "#contact" },
+    ],
+  },
+];
+
 function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pagesOpen, setPagesOpen] = useState(false);
+  const [drop, setDrop] = useState(null);
+  const headRef = useRef(null);
+
+  useEffect(() => {
+    const onDown = (e) => {
+      if (headRef.current && !headRef.current.contains(e.target)) setDrop(null);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setDrop(null);
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const closeAll = () => {
+    setMenuOpen(false);
+    setDrop(null);
+  };
+  const toggleDrop = (name) => setDrop((v) => (v === name ? null : name));
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headRef}>
       <div className="container nav-wrap">
-        <a className="brand" href="#top" aria-label="Hirely home">
+        <a className="brand" href="#top" aria-label="Hirely home" onClick={closeAll}>
           <img src={`${A}logo.svg`} alt="Hirely" />
         </a>
 
-        <nav className={`main-nav ${menuOpen ? "is-open" : ""}`}>
-          <a className="nav-link active" href="#top" onClick={() => setMenuOpen(false)}>
-            Home
-          </a>
-
-          <div
-            className={`nav-drop ${pagesOpen ? "is-open" : ""}`}
-            onMouseEnter={() => setPagesOpen(true)}
-            onMouseLeave={() => setPagesOpen(false)}
-          >
-            <button className="nav-link nav-button" onClick={() => setPagesOpen((v) => !v)}>
-              Pages
-              <img src={`${A}dropdown.svg`} alt="" />
+        <nav
+          className={`main-nav ${menuOpen ? "is-open" : ""}`}
+          id="main-navigation"
+          aria-label="Main navigation"
+        >
+          <div className={`nav-drop ${drop === "home" ? "is-open" : ""}`}>
+            <button
+              type="button"
+              className="nav-link nav-button"
+              aria-expanded={drop === "home"}
+              aria-controls="home-menu"
+              onClick={() => toggleDrop("home")}
+            >
+              Home
+              <img className="chev" src={`${A}dropdown.svg`} alt="" />
             </button>
-            <div className="dropdown-panel">
-              <a href="#features" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Features</a>
-              <a href="#company" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Company</a>
-              <a href="#resources" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Resources</a>
-              <a href="#pricing" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Pricing</a>
-              <a href="#contact" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Contact</a>
+            <div className="home-menu" id="home-menu">
+              {HOME_LINKS.map((l) => (
+                <a key={l.label} href={l.href} onClick={closeAll}>
+                  {l.label}
+                </a>
+              ))}
             </div>
           </div>
 
-          <a className="nav-link" href="#features" onClick={() => setMenuOpen(false)}>Features</a>
-          <a className="nav-link" href="#company" onClick={() => setMenuOpen(false)}>Company</a>
-          <a className="nav-link" href="#resources" onClick={() => setMenuOpen(false)}>Resources</a>
+          <div className={`nav-drop ${drop === "pages" ? "is-open" : ""}`}>
+            <button
+              type="button"
+              className="nav-link nav-button"
+              aria-expanded={drop === "pages"}
+              aria-controls="pages-menu"
+              onClick={() => toggleDrop("pages")}
+            >
+              Pages
+              <img className="chev" src={`${A}dropdown.svg`} alt="" />
+            </button>
+            <div className="mega" id="pages-menu">
+              <span className="mega-bar" aria-hidden="true" />
+              <div className="mega-links">
+                {PAGE_COLUMNS.map((col) => (
+                  <div className="mega-col" key={col.heading}>
+                    <p className="mega-head">{col.heading}</p>
+                    <div className="mega-list">
+                      {col.items.map((it) => (
+                        <a
+                          key={it.label}
+                          href={it.href}
+                          className={it.active ? "is-active" : ""}
+                          onClick={closeAll}
+                        >
+                          {it.label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mega-utility">
+                <p className="mega-head">Utility Pages</p>
+                <a className="mega-card" href="#top" onClick={closeAll}>
+                  404
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a className="nav-link" href="#features" onClick={closeAll}>Features</a>
+          <a className="nav-link" href="#company" onClick={closeAll}>Company</a>
+          <a className="nav-link" href="#resources" onClick={closeAll}>Resources</a>
+
+          <div className="mobile-actions">
+            <a className="mini-link" href="#pricing" onClick={closeAll}>Pricing</a>
+            <a className="mini-link" href="#contact" onClick={closeAll}>Contact</a>
+          </div>
         </nav>
 
         <div className="nav-actions">
           <a className="mini-link" href="#pricing">Pricing</a>
-          <a className="mini-link" href="#contact">Contact</a>
+          <a className="mini-link mini-link-dark" href="#contact">Contact</a>
           <button
+            type="button"
             className="menu-toggle"
-            aria-label="Toggle menu"
-            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => {
+              setMenuOpen((v) => !v);
+              setDrop(null);
+            }}
           >
             <img src={menuOpen ? `${A}menu-close.svg` : `${A}menu.svg`} alt="" />
           </button>
@@ -98,25 +203,27 @@ function Hero() {
     <section className="hero" id="top">
       <img className="hero-bg" src={`${A}hero-bg.webp`} alt="" />
       <div className="container hero-inner">
-        <Reveal as="p" className="eyebrow hero-eyebrow">Simple and integrated HR tools</Reveal>
+        <div className="hero-copy">
+          <p className="eyebrow hero-eyebrow hero-enter">Simple and integrated HR tools</p>
 
-        <Reveal as="h1" className="hero-title" delay={70}>
-          Hirely, Simple<br />
-          and hassle-free
-        </Reveal>
+          <h1 className="hero-title hero-enter" style={{ animationDelay: "70ms" }}>
+            Hirely, Simple<br />
+            and hassle-free
+          </h1>
 
-        <Reveal as="p" className="hero-sub" delay={130}>
-          Simple payroll, integrated HR tools, and expert support, all in one place.
-        </Reveal>
+          <p className="hero-sub hero-enter" style={{ animationDelay: "130ms" }}>
+            Simple payroll, integrated HR tools, and expert support, all in one place.
+          </p>
 
-        <Reveal className="hero-cta" delay={190}>
-          <a className="btn btn-lime" href="#contact">Try Hirely for free</a>
-          <a className="btn btn-white" href="#contact">Book a demo</a>
-        </Reveal>
+          <div className="hero-cta hero-enter" style={{ animationDelay: "190ms" }}>
+            <a className="btn btn-lime" href="#contact">Try Hirely for free</a>
+            <a className="btn btn-white" href="#contact">Book a demo</a>
+          </div>
+        </div>
 
-        <Reveal className="hero-visual" delay={250}>
+        <div className="hero-visual hero-enter" style={{ animationDelay: "250ms" }}>
           <img src={`${A}hero-image.webp`} alt="Hirely HR dashboard preview" />
-        </Reveal>
+        </div>
 
         <a className="purchase-badge" href="#pricing">PURCHASE NOW</a>
       </div>
@@ -344,11 +451,16 @@ function ExtraFeatures() {
           </div>
 
           <div className="extra-tabs">
-            <div className="tab-buttons">
+            <div className="tab-buttons" role="tablist" aria-label="Additional features">
               {tabs.map((t, i) => (
                 <button
                   key={t.label}
+                  id={`feature-tab-${i}`}
                   className={`tab-btn ${active === i ? "active" : ""}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active === i}
+                  aria-controls="feature-tab-panel"
                   onClick={() => setActive(i)}
                 >
                   {t.label}
@@ -356,7 +468,13 @@ function ExtraFeatures() {
               ))}
             </div>
 
-            <div className="tab-panel">
+            <div
+              className="tab-panel"
+              id="feature-tab-panel"
+              role="tabpanel"
+              aria-labelledby={`feature-tab-${active}`}
+              tabIndex={0}
+            >
               <div className="tab-icon-wrap">
                 <img className="tab-side left" src={`${A}tab-2.svg`} alt="" />
                 <img className="tab-center" src={`${A}tab-center.svg`} alt="" />
@@ -377,7 +495,7 @@ function Faq() {
   const items = [
     {
       q: "What features are included in the HR management app?",
-      a: "Our app offers employee onboarding, leave management, attendance tracking, payroll integration, performance reviews, and document storage—everything you need to manage your team in one place.",
+      a: "Our app offers employee onboarding, leave management, attendance tracking, payroll integration, performance reviews, and document storage—everything you need to streamline your HR processes.",
     },
     {
       q: "How do I get started on Zaift?",
@@ -401,7 +519,6 @@ function Faq() {
     <section className="section faq" id="pricing">
       <div className="container">
         <Reveal className="faq-head">
-          <p className="eyebrow eyebrow-light">Frequently asked questions</p>
           <h2 className="section-title">Frequenlty asked questions</h2>
           <TryButton light />
         </Reveal>
@@ -409,11 +526,16 @@ function Faq() {
         <div className="faq-list">
           {items.map((item, i) => (
             <Reveal className={`faq-item ${open === i ? "open" : ""}`} key={item.q} delay={i * 45}>
-              <button className="faq-question" onClick={() => setOpen(open === i ? -1 : i)}>
+              <button
+                className="faq-question"
+                aria-expanded={open === i}
+                aria-controls={`faq-answer-${i}`}
+                onClick={() => setOpen(open === i ? -1 : i)}
+              >
                 <span>{item.q}</span>
                 <img src={`${A}faq-arrow.svg`} alt="" />
               </button>
-              <div className="faq-answer">
+              <div className="faq-answer" id={`faq-answer-${i}`}>
                 <p>{item.a}</p>
               </div>
             </Reveal>
@@ -446,6 +568,8 @@ function FinalCta() {
 }
 
 function Footer() {
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -474,10 +598,17 @@ function Footer() {
 
         <div className="footer-col newsletter">
           <p className="footer-label">Newsletter</p>
-          <form className="subscribe" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Enter your email" aria-label="Email" />
+          <form
+            className="subscribe"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setNewsletterMessage("Newsletter signup is not connected in this demo.");
+            }}
+          >
+            <input type="email" placeholder="Enter your email" aria-label="Email" required />
             <button type="submit">Subscribe</button>
           </form>
+          <p className="newsletter-message" role="status" aria-live="polite">{newsletterMessage}</p>
         </div>
       </div>
 
@@ -501,8 +632,8 @@ function FramerBadge() {
       target="_blank"
       rel="noreferrer"
     >
-      Create a free website with Framer, the website builder loved by startups, designers and agencies.
-      <img src={`${A}faq-arrow.svg`} alt="" />
+      <span className="framer-mark" aria-hidden="true">F</span>
+      Made in Framer
     </a>
   );
 }
