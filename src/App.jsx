@@ -85,11 +85,21 @@ function Nav() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen]);
+
   const closeAll = () => {
     setMenuOpen(false);
     setDrop(null);
   };
   const toggleDrop = (name) => setDrop((v) => (v === name ? null : name));
+  const canHoverDesktop = () => typeof window !== "undefined" && window.innerWidth > 1024;
 
   return (
     <header className="site-header" ref={headRef}>
@@ -103,7 +113,15 @@ function Nav() {
           id="main-navigation"
           aria-label="Main navigation"
         >
-          <div className={`nav-drop ${drop === "home" ? "is-open" : ""}`}>
+          <div
+            className={`nav-drop ${drop === "home" ? "is-open" : ""}`}
+            onMouseEnter={() => {
+              if (canHoverDesktop()) setDrop("home");
+            }}
+            onMouseLeave={() => {
+              if (canHoverDesktop()) setDrop((v) => (v === "home" ? null : v));
+            }}
+          >
             <button
               type="button"
               className="nav-link nav-button"
@@ -123,7 +141,15 @@ function Nav() {
             </div>
           </div>
 
-          <div className={`nav-drop ${drop === "pages" ? "is-open" : ""}`}>
+          <div
+            className={`nav-drop ${drop === "pages" ? "is-open" : ""}`}
+            onMouseEnter={() => {
+              if (canHoverDesktop()) setDrop("pages");
+            }}
+            onMouseLeave={() => {
+              if (canHoverDesktop()) setDrop((v) => (v === "pages" ? null : v));
+            }}
+          >
             <button
               type="button"
               className="nav-link nav-button"
@@ -199,6 +225,40 @@ function Nav() {
 /* ---------- sections ---------- */
 
 function Hero() {
+  const visualRef = useRef(null);
+
+  useEffect(() => {
+    const el = visualRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (reduced.matches || window.innerWidth < 810) {
+        el.style.transform = "";
+        return;
+      }
+      const progress = Math.min(1, Math.max(0, window.scrollY / 420));
+      const rotateX = (30 * (1 - progress)).toFixed(2);
+      const scale = (0.96 + 0.04 * progress).toFixed(4);
+      el.style.transform = `perspective(1200px) rotateX(${rotateX}deg) scale(${scale})`;
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <section className="hero" id="top">
       <img className="hero-bg" src={`${A}hero-bg.webp`} alt="" />
@@ -221,7 +281,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual hero-enter" style={{ animationDelay: "250ms" }}>
+        <div ref={visualRef} className="hero-visual hero-enter" style={{ animationDelay: "250ms" }}>
           <img src={`${A}hero-image.webp`} alt="Hirely HR dashboard preview" />
         </div>
 
@@ -498,7 +558,7 @@ function Faq() {
       a: "Our app offers employee onboarding, leave management, attendance tracking, payroll integration, performance reviews, and document storage—everything you need to streamline your HR processes.",
     },
     {
-      q: "How do I get started on Zaift?",
+      q: "How do I get started on Hirely?",
       a: "Simply create a free account, add your team members, and choose the modules you want to use. Our onboarding team will guide you through the setup.",
     },
     {
@@ -519,7 +579,7 @@ function Faq() {
     <section className="section faq" id="pricing">
       <div className="container">
         <Reveal className="faq-head">
-          <h2 className="section-title">Frequenlty asked questions</h2>
+          <h2 className="section-title">Frequently asked questions</h2>
           <TryButton light />
         </Reveal>
 
@@ -552,7 +612,7 @@ function FinalCta() {
       <img className="cta-bg" src={`${A}cta-bg.png`} alt="" />
       <div className="container cta-inner">
         <Reveal as="p" className="eyebrow">Sign up</Reveal>
-        <Reveal as="h1" className="hero-title cta-title" delay={60}>
+        <Reveal as="h2" className="hero-title cta-title" delay={60}>
           Start building a better workflow
         </Reveal>
         <Reveal as="p" className="cta-sub" delay={120}>
