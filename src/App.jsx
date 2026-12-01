@@ -17,21 +17,59 @@ function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest 
   );
 }
 
-function DoubleArrow() {
+function ArrowRightIcon({ className = "" }) {
   return (
-    <span className="double-arrow" aria-hidden="true">
-      <span className="chev chev-1" />
-      <span className="chev chev-2" />
-    </span>
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+        d="M3.75 9h10.5m0 0L9 3.75M14.25 9 9 14.25"
+      />
+    </svg>
   );
 }
 
-function TryButton({ light = false, white = false, href = "#contact", children = "Try Hirely" }) {
-  const variant = white ? "btn-white" : light ? "btn-light" : "btn-dark";
+function TryButton({
+  light = false,
+  white = false,
+  lime = false,
+  noArrow = false,
+  href = "#contact",
+  children = "Try Hirely",
+  className = "",
+}) {
+  const variant = lime
+    ? "btn-lime"
+    : white
+      ? "btn-white"
+      : light
+        ? "btn-light"
+        : "btn-dark";
+
   return (
-    <a className={`btn ${variant}`} href={href}>
-      <span>{children}</span>
-      <DoubleArrow />
+    <a className={`btn ${variant} ${noArrow ? "btn-plain" : "btn-with-arrow"} ${className}`.trim()} href={href}>
+      <span className="btn-label-viewport">
+        <span className="btn-label-track">
+          <span className="btn-label">{children}</span>
+          <span className="btn-label" aria-hidden="true">{children}</span>
+        </span>
+      </span>
+      {!noArrow && (
+        <span className="btn-arrow-viewport" aria-hidden="true">
+          <ArrowRightIcon className="btn-arrow primary" />
+          <ArrowRightIcon className="btn-arrow secondary" />
+        </span>
+      )}
     </a>
   );
 }
@@ -109,6 +147,13 @@ function Nav() {
   };
   const toggleDrop = (name) => setDrop((v) => (v === name ? null : name));
   const canHoverDesktop = () => typeof window !== "undefined" && window.innerWidth >= 1200;
+  const handleDropdownButtonClick = (name) => {
+    if (canHoverDesktop()) {
+      setDrop(name);
+      return;
+    }
+    toggleDrop(name);
+  };
 
   return (
     <header className="site-header" ref={headRef}>
@@ -136,9 +181,9 @@ function Nav() {
               className="nav-link nav-button"
               aria-expanded={drop === "home"}
               aria-controls="home-menu"
-              onClick={() => toggleDrop("home")}
+              onClick={() => handleDropdownButtonClick("home")}
             >
-              Home
+              <span>Home</span>
               <img className="chev" src={`${A}dropdown.svg`} alt="" />
             </button>
             <div className="home-menu" id="home-menu">
@@ -164,9 +209,9 @@ function Nav() {
               className="nav-link nav-button"
               aria-expanded={drop === "pages"}
               aria-controls="pages-menu"
-              onClick={() => toggleDrop("pages")}
+              onClick={() => handleDropdownButtonClick("pages")}
             >
-              Pages
+              <span>Pages</span>
               <img className="chev" src={`${A}dropdown.svg`} alt="" />
             </button>
             <div className="mega" id="pages-menu">
@@ -249,7 +294,7 @@ function Hero() {
         return;
       }
       const progress = Math.min(1, Math.max(0, window.scrollY / 420));
-      const rotateX = (30 * (1 - progress)).toFixed(2);
+      const rotateX = (24 * (1 - progress)).toFixed(2);
       el.style.transform = `perspective(1200px) rotateX(${rotateX}deg)`;
     };
 
@@ -284,8 +329,8 @@ function Hero() {
           </p>
 
           <div className="hero-cta hero-enter" style={{ animationDelay: "190ms" }}>
-            <a className="btn btn-lime" href="#contact">Try Hirely for free</a>
-            <a className="btn btn-white" href="#contact">Book a demo</a>
+            <a className="btn btn-hero-lime" href="#contact">Try Hirely for free</a>
+            <a className="btn btn-hero-white" href="#contact">Book a demo</a>
           </div>
         </div>
 
@@ -334,11 +379,9 @@ function Benefits() {
         <Reveal className="benefit-list" delay={110}>
           {cards.map((c) => (
             <article className="benefit-card" key={c.title}>
-              <img src={`${A}${c.icon}`} alt="" />
-              <div>
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-              </div>
+              <img src={`${A}${c.icon}`} alt="" width="30" height="30" />
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
             </article>
           ))}
         </Reveal>
@@ -348,14 +391,14 @@ function Benefits() {
 }
 
 function KeyFeatures() {
-  const sectionRef = useRef(null);
+  const cardRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const features = [
     {
       img: "feature-1.webp",
       title: "Seamless workflows with Hirely",
-      text: "Seamless Integration Across All HR Processes. From recruitment to employee engagement, Hirely integrates all your HR processes into one platform.",
+      text: "Seamless Integration Across All HR Processes From recruitment to employee engagement, Hirely integrates all your HR processes into one platform.",
     },
     {
       img: "feature-2.webp",
@@ -370,28 +413,33 @@ function KeyFeatures() {
   ];
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
     let raf = 0;
-    let lastScrollY = window.scrollY;
+    const updateActiveFromScroll = () => {
+      raf = 0;
+      if (window.innerWidth <= 900) return;
+      const anchorY = window.innerHeight * 0.45;
+      let bestIdx = 0;
+      let bestDist = Infinity;
 
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      if (Math.abs(currentY - lastScrollY) < 4) return;
-      lastScrollY = currentY;
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        if (window.innerWidth <= 900) return;
-        const rect = el.getBoundingClientRect();
-        const scrollable = el.offsetHeight - window.innerHeight;
-        if (scrollable <= 0) return;
-        const progress = Math.min(0.999, Math.max(0, -rect.top / scrollable));
-        const idx = Math.min(features.length - 1, Math.floor(progress * features.length));
-        setActiveIndex((prev) => (prev === idx ? prev : idx));
+      cardRefs.current.forEach((node, idx) => {
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - anchorY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
       });
+
+      setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
     };
 
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    updateActiveFromScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -399,74 +447,141 @@ function KeyFeatures() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [features.length]);
+  }, []);
+
+  const handleSelectStep = (i) => {
+    setActiveIndex(i);
+    if (window.innerWidth > 900 && cardRefs.current[i]) {
+      cardRefs.current[i].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   return (
-    <section className="section key-features" id="company" ref={sectionRef}>
-      <div className="container key-sticky">
+    <section className="section key-features" id="company">
+      <div className="container">
         <div className="key-layout">
-          <Reveal className="key-head">
-            <p className="eyebrow">Key Features</p>
-            <h2 className="section-title">
-              Hirely to match your HR and payroll needs.
-            </h2>
-            <p className="body-text">Concepts to fit your HR management app</p>
-            <TryButton />
+          <div className="key-sticky-col">
+            <Reveal className="key-head">
+              <p className="eyebrow">Key Features</p>
+              <h2 className="section-title">
+                Hirely to match your HR and payroll needs.
+              </h2>
+              <p className="body-text">Concepts to fit your HR management app</p>
+              <TryButton />
 
-            <div className="key-steps" role="tablist" aria-label="Key feature highlights">
-              {features.map((item, i) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeIndex === i}
-                  className={`key-step ${activeIndex === i ? "is-active" : ""}`}
-                  onClick={() => setActiveIndex(i)}
-                >
-                  <div className="key-step-body">
-                    <h3>{item.title}</h3>
-                    <div className="key-step-desc">
-                      <p>{item.text}</p>
+              <div className="key-steps" role="tablist" aria-label="Key feature highlights">
+                {features.map((item, i) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeIndex === i}
+                    className={`key-step ${activeIndex === i ? "is-active" : ""}`}
+                    onClick={() => handleSelectStep(i)}
+                  >
+                    <div className="key-step-body">
+                      <h3>{item.title}</h3>
+                      <div className="key-step-desc">
+                        <p>{item.text}</p>
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </Reveal>
+                  </button>
+                ))}
+              </div>
+            </Reveal>
+          </div>
 
-          <Reveal className="key-stage" delay={90}>
-            <div className="key-visual-frame">
-              {features.map((item, i) => (
-                <img
-                  key={item.img}
-                  src={`${A}${item.img}`}
-                  alt={item.title}
-                  className={`key-visual-img ${i === 0 ? "is-cover" : "is-contain"} ${activeIndex === i ? "is-active" : ""}`}
-                />
-              ))}
-            </div>
-          </Reveal>
+          <div className="key-cards">
+            {features.map((item, i) => (
+              <div
+                key={item.img}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                className={`key-card ${activeIndex === i ? "is-active" : ""}`}
+              >
+                <div className="key-card-inner">
+                  <img
+                    src={`${A}${item.img}`}
+                    alt={item.title}
+                    className={i === 0 ? "is-cover" : "is-contain"}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
+const QUOTE_TEXT = "Hirely has redefined the way I manage recruitment, employee engagement, and HR workflows.";
+
 function Testimonial() {
+  const sectionRef = useRef(null);
+  const [revealProgress, setRevealProgress] = useState(0.18);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) {
+      setRevealProgress(1);
+      return;
+    }
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const p = Math.min(1, Math.max(0.15, (vh * 0.85 - rect.top) / (vh * 0.65)));
+      setRevealProgress(p);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const chars = Array.from(QUOTE_TEXT);
+  const activeCharCount = Math.round(chars.length * revealProgress);
+
   return (
-    <section className="testimonial">
+    <section className="testimonial" ref={sectionRef}>
       <img className="testimonial-bg" src={`${A}testimonial-bg.webp`} alt="" />
       <div className="container testimonial-inner">
         <Reveal className="quote-mark">
-          <img src={`${A}testimonial-icon.svg`} alt="" />
+          <img src={`${A}testimonial-icon.svg`} alt="" width="55" height="42" />
         </Reveal>
-        <Reveal as="h3" className="quote" delay={60}>
-          Hirely has redefined the way I manage recruitment, employee engagement, and HR workflows.
-        </Reveal>
+        <h3 className="quote">
+          {chars.map((ch, idx) => (
+            <span
+              key={idx}
+              className="quote-char"
+              style={{ opacity: idx < activeCharCount ? 1 : 0.2 }}
+            >
+              {ch}
+            </span>
+          ))}
+        </h3>
         <Reveal className="quote-author" delay={120}>
-          <img src={`${A}testimonial-logo.svg`} alt="" />
-          <p className="author-name">Leo Geidt</p>
-          <p className="author-role">Founder</p>
+          <img src={`${A}testimonial-logo.svg`} alt="attracts" width="114" height="20" />
+          <span className="quote-divider" aria-hidden="true" />
+          <div className="author-meta">
+            <p className="author-name">Leo Geidt</p>
+            <p className="author-role">Founder</p>
+          </div>
         </Reveal>
       </div>
     </section>
@@ -519,19 +634,6 @@ function AppSection() {
     };
   }, []);
 
-  const cards = [
-    {
-      img: "app-left.webp",
-      title: "Accurate & timely payments",
-      text: "Automatically calculate salaries, deductions, and bonuses to ensure employees.",
-    },
-    {
-      img: "app-right.webp",
-      title: "Compliance made easy",
-      text: "Stay aligned with local tax laws and labor regulations through built-in compliance features.",
-    },
-  ];
-
   return (
     <section className="section app-section" id="resources">
       <div className="container">
@@ -545,15 +647,29 @@ function AppSection() {
         </Reveal>
 
         <div className="app-cards">
-          {cards.map((c, i) => (
-            <Reveal className="app-card" key={c.title} delay={i * 90}>
-              <div className="app-card-img">
-                <img src={`${A}${c.img}`} alt={c.title} />
+          <Reveal className="app-card app-card-left" delay={0}>
+            <div className="app-card-img">
+              <img src={`${A}app-left.webp`} alt="Accurate & timely payments" />
+            </div>
+            <div className="app-card-copy">
+              <h3>Accurate &amp; timely payments</h3>
+              <p>Automatically calculate salaries, deductions, and bonuses to ensure employees.</p>
+            </div>
+          </Reveal>
+
+          <Reveal className="app-card app-card-right" delay={90}>
+            <div className="app-card-img-right">
+              <img src={`${A}app-right.webp`} alt="Compliance made easy" />
+              <div className="app-card-fade" aria-hidden="true" />
+            </div>
+            <div className="app-card-footer">
+              <div className="app-card-copy">
+                <h3>Compliance made easy</h3>
+                <p>Stay aligned with local tax laws and labor regulations through built-in compliance features.</p>
               </div>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </Reveal>
-          ))}
+              <TryButton white className="btn-compliance" />
+            </div>
+          </Reveal>
         </div>
 
         <Reveal className="connect-line" delay={100}>
@@ -592,21 +708,7 @@ function AppSection() {
 }
 
 function ExtraFeatures() {
-  const [active, setActive] = useState(0);
-  const tabs = [
-    {
-      label: "Smarter",
-      icon: "tab-1.svg",
-      title: "Smart Notifications & Reminders",
-      text: "Stay ahead of critical tasks with automatic alerts and deadlines.",
-    },
-    {
-      label: "Integrates",
-      icon: "tab-3.svg",
-      title: "Plug-and-play integrations with your favorite tools",
-      text: "Give employees control over their own data—from updating personal info to managing leave requests—all through a secure, intuitive portal.",
-    },
-  ];
+  const [highlighted, setHighlighted] = useState(null);
 
   return (
     <section className="section extra-features">
@@ -620,46 +722,52 @@ function ExtraFeatures() {
           <TryButton />
         </Reveal>
 
-        <Reveal className="extra-body" delay={100}>
-          <div className="extra-image">
-            <img src={`${A}extra-image.webp`} alt="Hirely extra features" />
-          </div>
-
-          <div className="extra-tabs">
-            <div className="tab-buttons" role="tablist" aria-label="Additional features">
-              {tabs.map((t, i) => (
-                <button
-                  key={t.label}
-                  id={`feature-tab-${i}`}
-                  className={`tab-btn ${active === i ? "active" : ""}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={active === i}
-                  aria-controls="feature-tab-panel"
-                  onClick={() => setActive(i)}
-                >
-                  {t.label}
-                </button>
-              ))}
+        <div className="extra-grid">
+          <Reveal
+            className={`extra-card ${highlighted === "smarter" ? "is-highlighted" : ""}`}
+            delay={40}
+          >
+            <div className="extra-visual">
+              <img className="extra-smarter-img" src={`${A}extra-image.webp`} alt="Smart notifications preview" />
             </div>
-
-            <div
-              className="tab-panel"
-              id="feature-tab-panel"
-              role="tabpanel"
-              aria-labelledby={`feature-tab-${active}`}
-              tabIndex={0}
+            <button
+              type="button"
+              className="extra-pill"
+              onClick={() => setHighlighted((v) => (v === "smarter" ? null : "smarter"))}
             >
-              <div className="tab-icon-wrap">
-                <img className="tab-side left" src={`${A}tab-2.svg`} alt="" />
-                <img className="tab-center" src={`${A}tab-center.svg`} alt="" />
-                <img className="tab-side right" src={`${A}${active === 0 ? "tab-1.svg" : "tab-4.svg"}`} alt="" />
+              Smarter
+            </button>
+            <h3>Smart Notifications &amp; Reminders</h3>
+            <p>Stay ahead of critical tasks with automatic alerts and deadlines.</p>
+          </Reveal>
+
+          <Reveal
+            className={`extra-card ${highlighted === "integrates" ? "is-highlighted" : ""}`}
+            delay={120}
+          >
+            <div className="extra-visual extra-orbit-stage">
+              <div className="orbit-glow" aria-hidden="true" />
+              <div className="orbit-ring">
+                <div className="orbit-slot slot-top"><img className="orbit-tile tile-top" src={`${A}tab-2.svg`} alt="" /></div>
+                <div className="orbit-slot slot-right"><img className="orbit-tile tile-right" src={`${A}tab-4.svg`} alt="" /></div>
+                <div className="orbit-slot slot-bottom"><img className="orbit-tile tile-bottom" src={`${A}tab-3.svg`} alt="" /></div>
+                <div className="orbit-slot slot-left"><img className="orbit-tile tile-left" src={`${A}tab-1.svg`} alt="" /></div>
               </div>
-              <h3>{tabs[active].title}</h3>
-              <p>{tabs[active].text}</p>
+              <img className="orbit-center" src={`${A}tab-center.svg`} alt="Hirely integrations" />
             </div>
-          </div>
-        </Reveal>
+            <button
+              type="button"
+              className="extra-pill"
+              onClick={() => setHighlighted((v) => (v === "integrates" ? null : "integrates"))}
+            >
+              Integrates
+            </button>
+            <h3>Plug-and-play integrations with your favorite tools</h3>
+            <p>
+              Give employees control over their own data—from updating personal info to managing leave requests—all through a secure, intuitive portal.
+            </p>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -692,7 +800,7 @@ function Faq() {
 
   return (
     <section className="section faq" id="pricing">
-      <div className="container">
+      <div className="container faq-layout">
         <Reveal className="faq-head">
           <h2 className="section-title">Frequently asked questions</h2>
           <TryButton light />
@@ -702,6 +810,7 @@ function Faq() {
           {items.map((item, i) => (
             <Reveal className={`faq-item ${open === i ? "open" : ""}`} key={item.q} delay={i * 45}>
               <button
+                type="button"
                 className="faq-question"
                 aria-expanded={open === i}
                 aria-controls={`faq-answer-${i}`}
@@ -711,7 +820,11 @@ function Faq() {
                 <img src={`${A}faq-arrow.svg`} alt="" />
               </button>
               <div className="faq-answer" id={`faq-answer-${i}`}>
-                <p>{item.a}</p>
+                <div className="faq-answer-inner">
+                  <div className="faq-answer-card">
+                    <p>{item.a}</p>
+                  </div>
+                </div>
               </div>
             </Reveal>
           ))}
@@ -736,7 +849,7 @@ function FinalCta() {
               Simple payroll, integrated HR tools, and expert support, all in one place.
             </Reveal>
             <Reveal className="cta-actions" delay={180}>
-              <TryButton white href="#top">Try Hirely for free</TryButton>
+              <TryButton white noArrow className="btn-final-cta" href="#top">Try Hirely for free</TryButton>
             </Reveal>
           </div>
         </div>
@@ -753,7 +866,7 @@ function Footer() {
       <div className="container footer-grid">
         <div className="footer-col brand-col">
           <a className="brand" href="#top"><img src={`${A}logo.svg`} alt="Hirely" /></a>
-          <p className="footer-label">Email</p>
+          <p className="footer-label footer-email-label">Email</p>
           <a className="footer-link" href="mailto:support@onixtheme.com">support@onixtheme.com</a>
         </div>
 
@@ -775,7 +888,7 @@ function Footer() {
         </div>
 
         <div className="footer-col newsletter">
-          <p className="footer-label">Newsletter</p>
+          <p className="footer-newsletter-title">Newsletter</p>
           <form
             className="subscribe"
             onSubmit={(e) => {
@@ -783,10 +896,12 @@ function Footer() {
               setNewsletterMessage("Newsletter signup is not connected in this demo.");
             }}
           >
-            <input type="email" placeholder="Enter your email" aria-label="Email" required />
+            <input type="email" placeholder="Email" aria-label="Email" required />
             <button type="submit">Subscribe</button>
           </form>
-          <p className="newsletter-message" role="status" aria-live="polite">{newsletterMessage}</p>
+          {newsletterMessage && (
+            <p className="newsletter-message" role="status" aria-live="polite">{newsletterMessage}</p>
+          )}
         </div>
       </div>
 
@@ -827,20 +942,58 @@ function FloatingBadges() {
 
 export default function App() {
   useEffect(() => {
-    const els = document.querySelectorAll(".reveal");
+    const els = Array.from(document.querySelectorAll(".reveal"));
+    const revealElement = (el) => {
+      el.setAttribute("data-revealed", "true");
+    };
+
+    const revealInOrAboveViewport = () => {
+      const limit = (window.innerHeight || 900) + 140;
+      els.forEach((el) => {
+        if (el.getAttribute("data-revealed") === "true") return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= limit) {
+          revealElement(el);
+        }
+      });
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
+            revealElement(entry.target);
             io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.06, rootMargin: "0px 0px -4% 0px" }
+      { threshold: 0, rootMargin: "140px 0px 140px 0px" }
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    const onAnchorClick = (e) => {
+      const anchor = e.target.closest("a[href^='#']");
+      if (!anchor) return;
+      const id = anchor.getAttribute("href").slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (target) {
+        target.querySelectorAll(".reveal").forEach(revealElement);
+      }
+      window.setTimeout(revealInOrAboveViewport, 120);
+      window.setTimeout(revealInOrAboveViewport, 450);
+    };
+
+    revealInOrAboveViewport();
+    window.addEventListener("scroll", revealInOrAboveViewport, { passive: true });
+    window.addEventListener("hashchange", revealInOrAboveViewport);
+    document.addEventListener("click", onAnchorClick);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", revealInOrAboveViewport);
+      window.removeEventListener("hashchange", revealInOrAboveViewport);
+      document.removeEventListener("click", onAnchorClick);
+    };
   }, []);
 
   return (
