@@ -26,9 +26,10 @@ function DoubleArrow() {
   );
 }
 
-function TryButton({ light = false, href = "#contact", children = "Try Hirely" }) {
+function TryButton({ light = false, white = false, href = "#contact", children = "Try Hirely" }) {
+  const variant = white ? "btn-white" : light ? "btn-light" : "btn-dark";
   return (
-    <a className={`btn ${light ? "btn-light" : "btn-dark"}`} href={href}>
+    <a className={`btn ${variant}`} href={href}>
       <span>{children}</span>
       <span>{children}</span>
       <DoubleArrow />
@@ -94,12 +95,21 @@ function Nav() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1200px)");
+    const onChange = (event) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
   const closeAll = () => {
     setMenuOpen(false);
     setDrop(null);
   };
   const toggleDrop = (name) => setDrop((v) => (v === name ? null : name));
-  const canHoverDesktop = () => typeof window !== "undefined" && window.innerWidth > 1024;
+  const canHoverDesktop = () => typeof window !== "undefined" && window.innerWidth >= 1200;
 
   return (
     <header className="site-header" ref={headRef}>
@@ -241,8 +251,7 @@ function Hero() {
       }
       const progress = Math.min(1, Math.max(0, window.scrollY / 420));
       const rotateX = (30 * (1 - progress)).toFixed(2);
-      const scale = (0.96 + 0.04 * progress).toFixed(4);
-      el.style.transform = `perspective(1200px) rotateX(${rotateX}deg) scale(${scale})`;
+      el.style.transform = `perspective(1200px) rotateX(${rotateX}deg)`;
     };
 
     const onScroll = () => {
@@ -365,8 +374,12 @@ function KeyFeatures() {
     const el = sectionRef.current;
     if (!el) return;
     let raf = 0;
+    let lastScrollY = window.scrollY;
 
     const onScroll = () => {
+      const currentY = window.scrollY;
+      if (Math.abs(currentY - lastScrollY) < 4) return;
+      lastScrollY = currentY;
       if (raf) return;
       raf = window.requestAnimationFrame(() => {
         raf = 0;
@@ -381,13 +394,13 @@ function KeyFeatures() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [features.length]);
-
-  const current = features[activeIndex];
 
   return (
     <section className="section key-features" id="company" ref={sectionRef}>
@@ -411,10 +424,11 @@ function KeyFeatures() {
                   className={`key-step ${activeIndex === i ? "is-active" : ""}`}
                   onClick={() => setActiveIndex(i)}
                 >
-                  <span className="key-step-num">0{i + 1}</span>
                   <div className="key-step-body">
                     <h3>{item.title}</h3>
-                    <p>{item.text}</p>
+                    <div className="key-step-desc">
+                      <p>{item.text}</p>
+                    </div>
                   </div>
                 </button>
               ))}
@@ -428,13 +442,9 @@ function KeyFeatures() {
                   key={item.img}
                   src={`${A}${item.img}`}
                   alt={item.title}
-                  className={`key-visual-img ${activeIndex === i ? "is-active" : ""}`}
+                  className={`key-visual-img ${i === 0 ? "is-cover" : "is-contain"} ${activeIndex === i ? "is-active" : ""}`}
                 />
               ))}
-            </div>
-            <div className="key-stage-caption" key={current.title}>
-              <h3>{current.title}</h3>
-              <p>{current.text}</p>
             </div>
           </Reveal>
         </div>
@@ -466,13 +476,20 @@ function Testimonial() {
 
 function AppSection() {
   const countRef = useRef(null);
-  const [teamCount, setTeamCount] = useState(4200);
+  const [teamCount, setTeamCount] = useState(0);
 
   useEffect(() => {
     const el = countRef.current;
     if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setTeamCount(4200);
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) return;
+    if (reduced.matches) {
+      setTeamCount(4200);
+      return;
+    }
 
     let started = false;
     let raf = 0;
@@ -493,7 +510,7 @@ function AppSection() {
         setTeamCount(0);
         raf = window.requestAnimationFrame(step);
       },
-      { threshold: 0.3 },
+      { threshold: 0.05 },
     );
 
     io.observe(el);
@@ -542,7 +559,7 @@ function AppSection() {
 
         <Reveal className="connect-line" delay={100}>
           <p ref={countRef}>
-            Connect <strong>{teamCount.toLocaleString()}+</strong> High performing team
+            Connect <strong>{teamCount.toLocaleString("en-US")}+</strong> High performing team
           </p>
         </Reveal>
 
@@ -550,8 +567,21 @@ function AppSection() {
           <div className="marquee-track">
             {[...Array(2)].map((_, round) => (
               <div className="marquee-group" key={round} aria-hidden={round === 1}>
-                {["partner-1.svg", "partner-2.svg", "partner-3.svg", "partner-4.svg", "partner-5.svg", "partner-1.svg", "partner-2.svg"].map((p, i) => (
-                  <img src={`${A}${p}`} alt="Partner logo" key={`${round}-${i}`} />
+                {[
+                  { file: "partner-1.svg", w: 114, h: 20 },
+                  { file: "partner-2.svg", w: 88, h: 20 },
+                  { file: "partner-3.svg", w: 51, h: 22 },
+                  { file: "partner-4.svg", w: 55, h: 20 },
+                  { file: "partner-5.svg", w: 66, h: 20 },
+                ].map((p, i) => (
+                  <img
+                    src={`${A}${p.file}`}
+                    alt="Partner logo"
+                    width={p.w}
+                    height={p.h}
+                    style={{ width: `${p.w}px`, height: `${p.h}px` }}
+                    key={`${round}-${i}`}
+                  />
                 ))}
               </div>
             ))}
@@ -695,19 +725,22 @@ function Faq() {
 function FinalCta() {
   return (
     <section className="final-cta" id="contact">
-      <img className="cta-bg" src={`${A}cta-bg.png`} alt="" />
-      <div className="container cta-inner">
-        <Reveal as="p" className="eyebrow">Sign up</Reveal>
-        <Reveal as="h2" className="hero-title cta-title" delay={60}>
-          Start building a better workflow
-        </Reveal>
-        <Reveal as="p" className="cta-sub" delay={120}>
-          Simple payroll, integrated HR tools, and expert support, all in one place.
-        </Reveal>
-        <Reveal className="cta-actions" delay={180}>
-          <a className="btn btn-lime" href="#top">Try Hirely for free</a>
-          <span className="cta-badge">PURCHASE NOW</span>
-        </Reveal>
+      <div className="container">
+        <div className="final-cta-card">
+          <img className="cta-bg" src={`${A}cta-bg.png`} alt="" />
+          <div className="cta-inner">
+            <Reveal as="p" className="eyebrow">Sign up</Reveal>
+            <Reveal as="h2" className="hero-title cta-title" delay={60}>
+              Start building a better workflow
+            </Reveal>
+            <Reveal as="p" className="cta-sub" delay={120}>
+              Simple payroll, integrated HR tools, and expert support, all in one place.
+            </Reveal>
+            <Reveal className="cta-actions" delay={180}>
+              <TryButton white href="#top">Try Hirely for free</TryButton>
+            </Reveal>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -782,8 +815,10 @@ function FloatingBadges() {
         target="_blank"
         rel="noreferrer"
       >
-        <span className="framer-mark" aria-hidden="true">F</span>
-        Made in Framer
+        <svg className="framer-mark" viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+          <path d="M2.5 1h9v4H7l4.5 4.5H7V13L2.5 8.5h4L2.5 5z" fill="currentColor" />
+        </svg>
+        <span>Made in Framer</span>
       </a>
     </div>
   );
