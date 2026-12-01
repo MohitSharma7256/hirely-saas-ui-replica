@@ -31,7 +31,6 @@ function TryButton({ light = false, white = false, href = "#contact", children =
   return (
     <a className={`btn ${variant}`} href={href}>
       <span>{children}</span>
-      <span>{children}</span>
       <DoubleArrow />
     </a>
   );
