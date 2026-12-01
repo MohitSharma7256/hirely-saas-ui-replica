@@ -19,9 +19,9 @@ function Reveal({ as: Tag = "div", children, className = "", delay = 0, ...rest 
 
 function DoubleArrow() {
   return (
-    <span className="double-arrow">
-      <img src={`${A}cross.svg`} alt="" />
-      <img src={`${A}cross.svg`} alt="" />
+    <span className="double-arrow" aria-hidden="true">
+      <span className="chev chev-1" />
+      <span className="chev chev-2" />
     </span>
   );
 }

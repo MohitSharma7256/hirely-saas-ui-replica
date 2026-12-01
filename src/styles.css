@@ -134,9 +134,9 @@ img { display: block; max-width: 100%; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   height: 44px;
-  padding: 0 46px 0 22px;
+  padding: 0 48px 0 24px;
   border-radius: 10px;
   font-family: var(--body);
   font-size: 14px;
@@ -150,31 +150,34 @@ img { display: block; max-width: 100%; }
 .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(28, 32, 53, 0.16); }
 
 .btn-lime { background: var(--lime); color: #000; }
-.btn-lime:hover { background: #96f065; }
+.btn-lime:hover { background: #96f065; color: #000; }
 .btn-white { background: #fff; color: var(--ink); border: 0; box-shadow: 0 8px 24px rgba(28, 32, 53, 0.08); }
 .btn-white:hover { background: #f3f3f7; color: var(--ink); }
 .btn-dark { background: var(--ink); color: #fff; }
-.btn-dark:hover { background: #2a3050; }
+.btn-dark:hover { background: #2a3050; color: #fff; }
 .btn-light { background: var(--off); color: var(--ink); }
-.btn-light:hover { background: #efefef; }
-.btn-white .double-arrow img { filter: brightness(0); }
+.btn-light:hover { background: #efefef; color: var(--ink); }
+.btn-white .chev { border-color: var(--ink); }
 
 .double-arrow {
   position: absolute;
   right: 14px;
   top: 50%;
-  width: 20px;
-  height: 20px;
   transform: translateY(-50%);
   z-index: 2;
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
-.double-arrow img {
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
+.chev {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  display: inline-block;
 }
+.chev-1 { transform: rotate(45deg); }
+.chev-2 { transform: rotate(45deg); }
 
 /* ============ nav ============ */
 .site-header {
