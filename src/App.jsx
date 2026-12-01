@@ -62,11 +62,11 @@ function Nav() {
               <img src={`${A}dropdown.svg`} alt="" />
             </button>
             <div className="dropdown-panel">
-              <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
-              <a href="#company" onClick={() => setMenuOpen(false)}>Company</a>
-              <a href="#resources" onClick={() => setMenuOpen(false)}>Resources</a>
-              <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
-              <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+              <a href="#features" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Features</a>
+              <a href="#company" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Company</a>
+              <a href="#resources" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Resources</a>
+              <a href="#pricing" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Pricing</a>
+              <a href="#contact" onClick={() => { setMenuOpen(false); setPagesOpen(false); }}>Contact</a>
             </div>
           </div>
 
