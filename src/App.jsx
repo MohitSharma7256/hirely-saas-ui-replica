@@ -284,8 +284,6 @@ function Hero() {
         <div ref={visualRef} className="hero-visual hero-enter" style={{ animationDelay: "250ms" }}>
           <img src={`${A}hero-image.webp`} alt="Hirely HR dashboard preview" />
         </div>
-
-        <a className="purchase-badge" href="#pricing">PURCHASE NOW</a>
       </div>
     </section>
   );
@@ -342,7 +340,15 @@ function Benefits() {
 }
 
 function KeyFeatures() {
-  const rows = [
+  const sectionRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const features = [
+    {
+      img: "feature-1.webp",
+      title: "Seamless workflows with Hirely",
+      text: "Seamless Integration Across All HR Processes. From recruitment to employee engagement, Hirely integrates all your HR processes into one platform.",
+    },
     {
       img: "feature-2.webp",
       title: "Unified HR Operations, Simplified",
@@ -355,10 +361,38 @@ function KeyFeatures() {
     },
   ];
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let raf = 0;
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        if (window.innerWidth <= 900) return;
+        const rect = el.getBoundingClientRect();
+        const scrollable = el.offsetHeight - window.innerHeight;
+        if (scrollable <= 0) return;
+        const progress = Math.min(0.999, Math.max(0, -rect.top / scrollable));
+        const idx = Math.min(features.length - 1, Math.floor(progress * features.length));
+        setActiveIndex((prev) => (prev === idx ? prev : idx));
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [features.length]);
+
+  const current = features[activeIndex];
+
   return (
-    <section className="section key-features" id="company">
-      <div className="container">
-        <div className="feature-row key-first-row">
+    <section className="section key-features" id="company" ref={sectionRef}>
+      <div className="container key-sticky">
+        <div className="key-layout">
           <Reveal className="key-head">
             <p className="eyebrow">Key Features</p>
             <h2 className="section-title">
@@ -366,31 +400,43 @@ function KeyFeatures() {
             </h2>
             <p className="body-text">Concepts to fit your HR management app</p>
             <TryButton />
-          </Reveal>
-          <Reveal className="feature-img" delay={80}>
-            <img src={`${A}feature-1.webp`} alt="Seamless workflows with Hirely" />
-            <div className="feature-caption">
-              <h3>Seamless workflows with Hirely</h3>
-              <p>
-                Seamless Integration Across All HR Processes From recruitment to employee
-                engagement, Hirely integrates all your HR processes into one platform.
-              </p>
+
+            <div className="key-steps" role="tablist" aria-label="Key feature highlights">
+              {features.map((item, i) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeIndex === i}
+                  className={`key-step ${activeIndex === i ? "is-active" : ""}`}
+                  onClick={() => setActiveIndex(i)}
+                >
+                  <span className="key-step-num">0{i + 1}</span>
+                  <div className="key-step-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </div>
+                </button>
+              ))}
             </div>
           </Reveal>
-        </div>
 
-        <div className="feature-rows">
-          {rows.map((item, i) => (
-            <Reveal className="feature-row" key={item.title} delay={i * 70}>
-              <div className="feature-copy">
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-              <div className="feature-img">
-                <img src={`${A}${item.img}`} alt={item.title} />
-              </div>
-            </Reveal>
-          ))}
+          <Reveal className="key-stage" delay={90}>
+            <div className="key-visual-frame">
+              {features.map((item, i) => (
+                <img
+                  key={item.img}
+                  src={`${A}${item.img}`}
+                  alt={item.title}
+                  className={`key-visual-img ${activeIndex === i ? "is-active" : ""}`}
+                />
+              ))}
+            </div>
+            <div className="key-stage-caption" key={current.title}>
+              <h3>{current.title}</h3>
+              <p>{current.text}</p>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -419,6 +465,44 @@ function Testimonial() {
 }
 
 function AppSection() {
+  const countRef = useRef(null);
+  const [teamCount, setTeamCount] = useState(4200);
+
+  useEffect(() => {
+    const el = countRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+
+    let started = false;
+    let raf = 0;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || started) return;
+        started = true;
+        io.disconnect();
+        const start = performance.now();
+        const duration = 1200;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setTeamCount(Math.round(4200 * eased));
+          if (t < 1) raf = window.requestAnimationFrame(step);
+        };
+        setTeamCount(0);
+        raf = window.requestAnimationFrame(step);
+      },
+      { threshold: 0.3 },
+    );
+
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
   const cards = [
     {
       img: "app-left.webp",
@@ -457,13 +541,15 @@ function AppSection() {
         </div>
 
         <Reveal className="connect-line" delay={100}>
-          <p>Connect <strong>4,200+</strong> High performing team</p>
+          <p ref={countRef}>
+            Connect <strong>{teamCount.toLocaleString()}+</strong> High performing team
+          </p>
         </Reveal>
 
         <Reveal className="marquee" delay={150}>
           <div className="marquee-track">
             {[...Array(2)].map((_, round) => (
-              <div className="marquee-group" key={round}>
+              <div className="marquee-group" key={round} aria-hidden={round === 1}>
                 {["partner-1.svg", "partner-2.svg", "partner-3.svg", "partner-4.svg", "partner-5.svg", "partner-1.svg", "partner-2.svg"].map((p, i) => (
                   <img src={`${A}${p}`} alt="Partner logo" key={`${round}-${i}`} />
                 ))}
@@ -684,17 +770,22 @@ function Footer() {
   );
 }
 
-function FramerBadge() {
+function FloatingBadges() {
   return (
-    <a
-      className="framer-badge"
-      href="https://www.framer.com"
-      target="_blank"
-      rel="noreferrer"
-    >
-      <span className="framer-mark" aria-hidden="true">F</span>
-      Made in Framer
-    </a>
+    <div className="floating-badges" aria-label="Template quick actions">
+      <a className="purchase-badge" href="#pricing">
+        PURCHASE NOW
+      </a>
+      <a
+        className="framer-badge"
+        href="https://www.framer.com"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <span className="framer-mark" aria-hidden="true">F</span>
+        Made in Framer
+      </a>
+    </div>
   );
 }
 
@@ -712,7 +803,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -4% 0px" }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -732,7 +823,7 @@ export default function App() {
         <FinalCta />
       </main>
       <Footer />
-      <FramerBadge />
+      <FloatingBadges />
     </div>
   );
 }
